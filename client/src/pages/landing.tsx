@@ -65,7 +65,7 @@ export default function Landing() {
               </div>
             </div>
             <div className="flex justify-center">
-              <img src={contentImage} alt="Decision making gears" className="w-full h-auto rounded-lg shadow-lg" />
+              <img src={contentImage} alt="Decision making gears" className="w-full h-auto rounded-lg shadow-lg max-h-80 object-cover" />
             </div>
           </div>
         </div>
