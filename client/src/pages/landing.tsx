@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle2 } from "lucide-react";
 import heroBanner from "@assets/hero-banner-001_1764009139618.jpg";
 import logo from "@assets/Decidifi-logo-002_1764013469717.png";
+import contentImage from "@assets/img-01_1764013626554.jpg";
 
 export default function Landing() {
   return (
@@ -44,22 +45,27 @@ export default function Landing() {
       {/* Content Section */}
       <section className="py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-lg md:text-xl text-muted-foreground mb-6">
-              Sometimes making the right decision feels overwhelming. That's why Decidifi is here to guide you through the process with structured, customizable scorecards that make even the most complex decisions manageable.
-            </p>
-            <p className="text-base text-muted-foreground mb-8">
-              Whether you're deciding on a career move, a major purchase, or an organizational strategy, Decidifi's scorecards help simplify your options, weigh important factors, and bring clarity to your choices.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Button size="lg" asChild data-testid="button-start-trial">
-                <a href="/api/login">Get Started</a>
-              </Button>
-              <Button size="lg" variant="outline" asChild>
-                <a href="https://decidifi.com" target="_blank" rel="noopener noreferrer">
-                  Learn More
-                </a>
-              </Button>
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <p className="text-lg md:text-xl text-muted-foreground mb-6">
+                Sometimes making the right decision feels overwhelming. That's why Decidifi is here to guide you through the process with structured, customizable scorecards that make even the most complex decisions manageable.
+              </p>
+              <p className="text-base text-muted-foreground mb-8">
+                Whether you're deciding on a career move, a major purchase, or an organizational strategy, Decidifi's scorecards help simplify your options, weigh important factors, and bring clarity to your choices.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Button size="lg" asChild data-testid="button-start-trial">
+                  <a href="/api/login">Get Started</a>
+                </Button>
+                <Button size="lg" variant="outline" asChild>
+                  <a href="https://decidifi.com" target="_blank" rel="noopener noreferrer">
+                    Learn More
+                  </a>
+                </Button>
+              </div>
+            </div>
+            <div className="flex justify-center">
+              <img src={contentImage} alt="Decision making gears" className="w-full h-auto rounded-lg shadow-lg" />
             </div>
           </div>
         </div>
