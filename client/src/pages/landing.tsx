@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle2 } from "lucide-react";
-import heroImage from "@assets/stock_images/professional_person__be565db6.jpg";
+import heroBanner from "@assets/hero-banner-001_1764009139618.jpg";
 
 export default function Landing() {
   return (
@@ -23,41 +23,37 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="py-20 lg:py-32">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Your Decision-Making{" "}
-                <span className="text-primary">Companion</span>
-              </h1>
-              <p className="text-lg md:text-xl text-muted-foreground mb-6">
-                Sometimes making the right decision feels overwhelming. That's why Decidifi is here to guide you through the process with structured, customizable scorecards that make even the most complex decisions manageable.
-              </p>
-              <p className="text-base text-muted-foreground mb-8">
-                Whether you're deciding on a career move, a major purchase, or an organizational strategy, Decidifi's scorecards help simplify your options, weigh important factors, and bring clarity to your choices.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <Button size="lg" asChild data-testid="button-start-trial">
-                  <a href="/api/login">Get Started</a>
-                </Button>
-                <Button size="lg" variant="outline" asChild>
-                  <a href="https://decidifi.com" target="_blank" rel="noopener noreferrer">
-                    Learn More
-                  </a>
-                </Button>
-              </div>
-            </div>
-            <div className="relative">
-              <div className="relative rounded-lg overflow-hidden shadow-xl">
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent z-10" />
-                <img
-                  src={heroImage}
-                  alt="Making better decisions"
-                  className="w-full h-auto object-cover"
-                />
-              </div>
+      {/* Hero Section with Banner Image */}
+      <section className="relative py-20 lg:py-32 overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <img
+            src={heroBanner}
+            alt="Decision making"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/60" />
+        </div>
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-2xl">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
+              Your Decision-Making{" "}
+              <span className="text-primary">Companion</span>
+            </h1>
+            <p className="text-lg md:text-xl text-muted-foreground mb-6">
+              Sometimes making the right decision feels overwhelming. That's why Decidifi is here to guide you through the process with structured, customizable scorecards that make even the most complex decisions manageable.
+            </p>
+            <p className="text-base text-muted-foreground mb-8">
+              Whether you're deciding on a career move, a major purchase, or an organizational strategy, Decidifi's scorecards help simplify your options, weigh important factors, and bring clarity to your choices.
+            </p>
+            <div className="flex flex-wrap gap-4">
+              <Button size="lg" asChild data-testid="button-start-trial">
+                <a href="/api/login">Get Started</a>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <a href="https://decidifi.com" target="_blank" rel="noopener noreferrer">
+                  Learn More
+                </a>
+              </Button>
             </div>
           </div>
         </div>
