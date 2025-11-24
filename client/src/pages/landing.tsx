@@ -24,7 +24,7 @@ export default function Landing() {
       </header>
 
       {/* Hero Section with Banner Image */}
-      <section className="relative py-20 lg:py-32 overflow-hidden">
+      <section className="relative py-8 lg:py-12 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img
             src={heroBanner}
@@ -33,9 +33,9 @@ export default function Landing() {
           />
           <div className="absolute inset-0 background-overlay" />
         </div>
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="max-w-2xl">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex justify-center">
+          <div className="text-center">
+            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-white">
               Welcome to Decidifi—Your Decision-Making{" "}
               <span className="text-primary">Companion</span>
             </h1>
