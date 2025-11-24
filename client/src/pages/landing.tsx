@@ -29,11 +29,14 @@ export default function Landing() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-                Make Better Decisions with{" "}
-                <span className="text-primary">Confidence</span>
+                Your Decision-Making{" "}
+                <span className="text-primary">Companion</span>
               </h1>
-              <p className="text-lg md:text-xl text-muted-foreground mb-8">
-                Use weighted scorecards to evaluate your options systematically. 
+              <p className="text-lg md:text-xl text-muted-foreground mb-6">
+                Sometimes making the right decision feels overwhelming. That's why Decidifi is here to guide you through the process with structured, customizable scorecards that make even the most complex decisions manageable.
+              </p>
+              <p className="text-base text-muted-foreground mb-8">
+                Whether you're deciding on a career move, a major purchase, or an organizational strategy, Decidifi's scorecards help simplify your options, weigh important factors, and bring clarity to your choices.
               </p>
               <div className="flex flex-wrap gap-4">
                 <Button size="lg" asChild data-testid="button-start-trial">
@@ -64,66 +67,63 @@ export default function Landing() {
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Simple Pricing</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Choose Your Plan</h2>
+            <p className="text-lg text-muted-foreground">
+              Start your journey toward clearer, more confident decision-making
+            </p>
           </div>
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             <Card className="hover-elevate transition-all">
               <CardContent className="pt-6">
-                <h3 className="text-2xl font-bold mb-2">Single Scorecard</h3>
+                <h3 className="text-2xl font-bold mb-2">48-Hour Trial</h3>
                 <div className="mb-4">
-                  <span className="text-4xl font-bold">$9.99</span>
-                  <span className="text-muted-foreground">/year</span>
+                  <span className="text-4xl font-bold">Free</span>
+                  <span className="text-muted-foreground">/no credit card</span>
                 </div>
                 <ul className="space-y-3 mb-6">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>Access to one scorecard</span>
+                    <span>Full platform access</span>
                   </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>Quick-View & In-Depth versions</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>Multi-contributor scoring</span>
-                  </li>
-                </ul>
-                <Button className="w-full" variant="outline" asChild>
-                  <a href="/api/login">Get Started</a>
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="hover-elevate transition-all border-primary relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-medium">
-                Best Value
-              </div>
-              <CardContent className="pt-6">
-                <h3 className="text-2xl font-bold mb-2">Unlimited Access</h3>
-                <div className="mb-4">
-                  <span className="text-4xl font-bold">$49.99</span>
-                  <span className="text-muted-foreground">/year</span>
-                </div>
-                <ul className="space-y-3 mb-6">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                     <span>All 250+ scorecards</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>Quick-View & In-Depth versions</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>Create custom scorecards</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span>PDF exports</span>
+                    <span>48-hour no-obligation trial</span>
                   </li>
                 </ul>
+                <Button className="w-full" variant="outline" asChild>
+                  <a href="/api/login">Start Trial</a>
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="hover-elevate transition-all">
+              <CardContent className="pt-6">
+                <h3 className="text-2xl font-bold mb-2">Subscription Plans</h3>
+                <div className="space-y-4 mb-6">
+                  <div className="border rounded-lg p-4">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h4 className="font-semibold">Single Scorecard</h4>
+                        <p className="text-sm text-muted-foreground">One topic access</p>
+                      </div>
+                      <span className="font-bold">$9.99/yr</span>
+                    </div>
+                  </div>
+                  <div className="border-2 border-primary rounded-lg p-4 bg-primary/5 relative">
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-3 py-0.5 rounded-full text-xs font-medium">
+                      Best Value
+                    </div>
+                    <h4 className="font-semibold">Unlimited Access</h4>
+                    <p className="text-sm text-muted-foreground mb-2">All 250+ scorecards</p>
+                    <span className="font-bold text-lg">$49.99/yr</span>
+                  </div>
+                </div>
                 <Button className="w-full" asChild>
-                  <a href="/api/login">Get Started</a>
+                  <a href="/api/login">Choose Plan</a>
                 </Button>
               </CardContent>
             </Card>
@@ -143,7 +143,7 @@ export default function Landing() {
                 <span className="font-semibold">Decidifi</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                Make better decisions with confidence.
+                Your decision-making companion.
               </p>
             </div>
             <div className="flex gap-4 text-sm">
