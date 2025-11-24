@@ -45,8 +45,8 @@ export default function Landing() {
       {/* Content Section */}
       <section className="py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div>
+          <div className="grid md:grid-cols-10 gap-12 items-center">
+            <div className="md:col-span-7">
               <p className="text-lg md:text-xl text-muted-foreground mb-6">
                 Sometimes making the right decision feels overwhelming. That's why Decidifi is here to guide you through the process with structured, customizable scorecards that make even the most complex decisions manageable.
               </p>
@@ -64,7 +64,7 @@ export default function Landing() {
                 </Button>
               </div>
             </div>
-            <div className="flex justify-center">
+            <div className="md:col-span-3 flex justify-center">
               <img src={contentImage} alt="Decision making gears" className="w-full h-auto rounded-lg shadow-lg max-h-80 object-cover" />
             </div>
           </div>
