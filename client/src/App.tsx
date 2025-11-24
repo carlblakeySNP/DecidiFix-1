@@ -40,7 +40,7 @@ function Router() {
   );
 }
 
-function App() {
+function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
   const sidebarStyle = {
     "--sidebar-width": "16rem",
@@ -48,32 +48,36 @@ function App() {
   };
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        {isLoading || !isAuthenticated ? (
-          <>
-            <Toaster />
-            <Router />
-          </>
-        ) : (
-          <SidebarProvider style={sidebarStyle as React.CSSProperties}>
-            <div className="flex h-screen w-full">
-              <AppSidebar />
-              <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-                <header className="flex items-center justify-between p-2 border-b bg-background">
-                  <SidebarTrigger data-testid="button-sidebar-toggle" />
-                </header>
-                <main className="flex-1 overflow-auto">
-                  <Router />
-                </main>
-              </div>
+    <TooltipProvider>
+      {isLoading || !isAuthenticated ? (
+        <>
+          <Toaster />
+          <Router />
+        </>
+      ) : (
+        <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+          <div className="flex h-screen w-full">
+            <AppSidebar />
+            <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+              <header className="flex items-center justify-between p-2 border-b bg-background">
+                <SidebarTrigger data-testid="button-sidebar-toggle" />
+              </header>
+              <main className="flex-1 overflow-auto">
+                <Router />
+              </main>
             </div>
-            <Toaster />
-          </SidebarProvider>
-        )}
-      </TooltipProvider>
-    </QueryClientProvider>
+          </div>
+          <Toaster />
+        </SidebarProvider>
+      )}
+    </TooltipProvider>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AppContent />
+    </QueryClientProvider>
+  );
+}

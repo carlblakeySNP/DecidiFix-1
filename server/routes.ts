@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { db } from "./db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import * as schema from "@shared/schema";
@@ -16,10 +16,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       res.json(user);
-    // REMOVED catch (error) {
+    } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
-    // REMOVED
+    }
   });
 
   // Scorecard Library Routes
@@ -30,9 +30,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .from(schema.scorecardLibrary)
         .where(eq(schema.scorecardLibrary.isActive, true));
       res.json(library);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
   // User Scorecards Routes
@@ -42,11 +42,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const scorecards = await db
         .select()
         .from(schema.scorecards)
-        .where(eq(schema.scorecards.userId, userId));
+        .where(eq(schema.scorecards.userId, userId))
+        .orderBy(desc(schema.scorecards.createdAt));
       res.json(scorecards);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
   app.get("/api/scorecards/:id", isAuthenticated, async (req: any, res) => {
@@ -57,111 +58,139 @@ export async function registerRoutes(app: Express): Promise<Server> {
           eq(schema.scorecards.id, parseInt(req.params.id)),
           eq(schema.scorecards.userId, userId)
         ),
-      // REMOVED);
+      });
       if (!scorecard) {
         return res.status(404).json({ error: "Scorecard not found" });
-      // REMOVED
+      }
       res.json(scorecard);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
   app.post("/api/scorecards", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       const { scorecardLibraryId } = req.body;
       
       // Get the library item to populate title and type
       const libraryItem = await db.query.scorecardLibrary.findFirst({
         where: eq(schema.scorecardLibrary.id, scorecardLibraryId),
-      // REMOVED);
+      });
 
       if (!libraryItem) {
         return res.status(404).json({ error: "Library item not found" });
-      // REMOVED
+      }
 
       const [newScorecard] = await db
         .insert(schema.scorecards)
         .values({
-          userId: req.user.id,
+          userId,
           scorecardLibraryId,
           title: libraryItem.title,
           type: libraryItem.type as any,
           status: "draft",
           currentStep: 1,
-        // REMOVED)
+        })
         .returning();
 
       res.json(newScorecard);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.patch("/api/scorecards/:id", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.patch("/api/scorecards/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       const [updated] = await db
         .update(schema.scorecards)
         .set(req.body)
         .where(
           and(
             eq(schema.scorecards.id, parseInt(req.params.id)),
-            eq(schema.scorecards.userId, req.user.id)
+            eq(schema.scorecards.userId, userId)
           )
         )
         .returning();
 
       if (!updated) {
         return res.status(404).json({ error: "Scorecard not found" });
-      // REMOVED
+      }
 
       res.json(updated);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
+  });
+
+  app.delete("/api/scorecards/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Delete related data first
+      await db.delete(schema.ratings).where(
+        eq(schema.ratings.scorecardId, parseInt(req.params.id))
+      );
+      await db.delete(schema.criteria).where(
+        eq(schema.criteria.scorecardId, parseInt(req.params.id))
+      );
+      await db.delete(schema.options).where(
+        eq(schema.options.scorecardId, parseInt(req.params.id))
+      );
+      await db.delete(schema.contributors).where(
+        eq(schema.contributors.scorecardId, parseInt(req.params.id))
+      );
+      
+      const [deleted] = await db
+        .delete(schema.scorecards)
+        .where(
+          and(
+            eq(schema.scorecards.id, parseInt(req.params.id)),
+            eq(schema.scorecards.userId, userId)
+          )
+        )
+        .returning();
+
+      if (!deleted) {
+        return res.status(404).json({ error: "Scorecard not found" });
+      }
+
+      res.json({ message: "Scorecard deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
   });
 
   // Contributors Routes
-  app.get("/api/scorecards/:id/contributors", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.get("/api/scorecards/:id/contributors", isAuthenticated, async (req: any, res) => {
     try {
       const contributors = await db
         .select()
         .from(schema.contributors)
         .where(eq(schema.contributors.scorecardId, parseInt(req.params.id)));
       res.json(contributors);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.post("/api/scorecards/:id/contributors", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.post("/api/scorecards/:id/contributors", isAuthenticated, async (req: any, res) => {
     try {
       const [contributor] = await db
         .insert(schema.contributors)
         .values({
           scorecardId: parseInt(req.params.id),
           ...req.body,
-        // REMOVED)
+        })
         .returning();
       res.json(contributor);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.patch("/api/scorecards/:scorecardId/contributors/:id", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.patch("/api/scorecards/:scorecardId/contributors/:id", isAuthenticated, async (req: any, res) => {
     try {
       const [updated] = await db
         .update(schema.contributors)
@@ -169,63 +198,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .where(eq(schema.contributors.id, parseInt(req.params.id)))
         .returning();
       res.json(updated);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.delete("/api/scorecards/:scorecardId/contributors/:id", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.delete("/api/scorecards/:scorecardId/contributors/:id", isAuthenticated, async (req: any, res) => {
     try {
-      await db
+      const [deleted] = await db
         .delete(schema.contributors)
-        .where(eq(schema.contributors.id, parseInt(req.params.id)));
-      res.json({ success: true });
-    // REMOVED catch (error: any) {
+        .where(eq(schema.contributors.id, parseInt(req.params.id)))
+        .returning();
+      res.json(deleted);
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
   // Criteria Routes
-  app.get("/api/scorecards/:id/criteria", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.get("/api/scorecards/:id/criteria", isAuthenticated, async (req: any, res) => {
     try {
       const criteria = await db
         .select()
         .from(schema.criteria)
         .where(eq(schema.criteria.scorecardId, parseInt(req.params.id)));
       res.json(criteria);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.post("/api/scorecards/:id/criteria", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.post("/api/scorecards/:id/criteria", isAuthenticated, async (req: any, res) => {
     try {
       const [criterion] = await db
         .insert(schema.criteria)
         .values({
           scorecardId: parseInt(req.params.id),
           ...req.body,
-        // REMOVED)
+        })
         .returning();
       res.json(criterion);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.patch("/api/scorecards/:scorecardId/criteria/:id", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.patch("/api/scorecards/:scorecardId/criteria/:id", isAuthenticated, async (req: any, res) => {
     try {
       const [updated] = await db
         .update(schema.criteria)
@@ -233,97 +251,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .where(eq(schema.criteria.id, parseInt(req.params.id)))
         .returning();
       res.json(updated);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.delete("/api/scorecards/:scorecardId/criteria/:id", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.delete("/api/scorecards/:scorecardId/criteria/:id", isAuthenticated, async (req: any, res) => {
     try {
-      await db
+      // Delete related ratings first
+      await db.delete(schema.ratings).where(
+        eq(schema.ratings.criteriaId, parseInt(req.params.id))
+      );
+      
+      const [deleted] = await db
         .delete(schema.criteria)
-        .where(eq(schema.criteria.id, parseInt(req.params.id)));
-      res.json({ success: true });
-    // REMOVED catch (error: any) {
+        .where(eq(schema.criteria.id, parseInt(req.params.id)))
+        .returning();
+      res.json(deleted);
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
   // Options Routes
-  app.get("/api/scorecards/:id/options", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.get("/api/scorecards/:id/options", isAuthenticated, async (req: any, res) => {
     try {
       const options = await db
         .select()
         .from(schema.options)
         .where(eq(schema.options.scorecardId, parseInt(req.params.id)));
       res.json(options);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.post("/api/scorecards/:id/options", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.post("/api/scorecards/:id/options", isAuthenticated, async (req: any, res) => {
     try {
       const [option] = await db
         .insert(schema.options)
         .values({
           scorecardId: parseInt(req.params.id),
           ...req.body,
-        // REMOVED)
+        })
         .returning();
       res.json(option);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.delete("/api/scorecards/:scorecardId/options/:id", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.delete("/api/scorecards/:scorecardId/options/:id", isAuthenticated, async (req: any, res) => {
     try {
-      await db
+      // Delete related ratings first
+      await db.delete(schema.ratings).where(
+        eq(schema.ratings.optionId, parseInt(req.params.id))
+      );
+      
+      const [deleted] = await db
         .delete(schema.options)
-        .where(eq(schema.options.id, parseInt(req.params.id)));
-      res.json({ success: true });
-    // REMOVED catch (error: any) {
+        .where(eq(schema.options.id, parseInt(req.params.id)))
+        .returning();
+      res.json(deleted);
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
   // Ratings Routes
-  app.get("/api/scorecards/:id/ratings", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.get("/api/scorecards/:id/ratings", isAuthenticated, async (req: any, res) => {
     try {
       const ratings = await db
         .select()
         .from(schema.ratings)
         .where(eq(schema.ratings.scorecardId, parseInt(req.params.id)));
       res.json(ratings);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.post("/api/scorecards/:id/ratings", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.post("/api/scorecards/:id/ratings", isAuthenticated, async (req: any, res) => {
     try {
       const { contributorId, criteriaId, optionId, score } = req.body;
-
-      // Upsert: check if rating exists, if yes update, else insert
+      
+      // Check if rating already exists
       const existing = await db.query.ratings.findFirst({
         where: and(
           eq(schema.ratings.scorecardId, parseInt(req.params.id)),
@@ -331,16 +343,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           eq(schema.ratings.criteriaId, criteriaId),
           eq(schema.ratings.optionId, optionId)
         ),
-      // REMOVED);
+      });
 
       let rating;
       if (existing) {
+        // Update existing rating
         [rating] = await db
           .update(schema.ratings)
           .set({ score })
           .where(eq(schema.ratings.id, existing.id))
           .returning();
-      // REMOVED else {
+      } else {
+        // Insert new rating
         [rating] = await db
           .insert(schema.ratings)
           .values({
@@ -349,84 +363,123 @@ export async function registerRoutes(app: Express): Promise<Server> {
             criteriaId,
             optionId,
             score,
-          // REMOVED)
+          })
           .returning();
-      // REMOVED
+      }
 
       res.json(rating);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
   // Subscription Routes
-  app.get("/api/subscription/current", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.get("/api/subscription/current", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       const subscription = await db.query.subscriptions.findFirst({
         where: and(
-          eq(schema.subscriptions.userId, req.user.id),
+          eq(schema.subscriptions.userId, userId),
           eq(schema.subscriptions.status, "active")
         ),
-      // REMOVED);
-      res.json(subscription || null);
-    // REMOVED catch (error: any) {
+        orderBy: desc(schema.subscriptions.createdAt),
+      });
+
+      if (!subscription) {
+        return res.status(404).json({ error: "No active subscription found" });
+      }
+
+      res.json(subscription);
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.post("/api/subscription/checkout", async (req, res) => {
-    // REMOVED AUTH CHECK
-      // REMOVED
-    // REMOVED
+  app.post("/api/subscription/checkout", isAuthenticated, async (req: any, res) => {
     try {
-      // This would integrate with Stripe - for now return placeholder
-      res.json({ url: "/subscription?checkout=success" });
-    // REMOVED catch (error: any) {
+      const userId = req.user.claims.sub;
+      const { type } = req.body; // "single" or "unlimited"
+      
+      // TODO: Integrate with Stripe
+      // For now, return a placeholder
+      res.json({
+        message: "Stripe integration pending",
+        checkoutUrl: "/subscription?success=true",
+      });
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
   // Admin Routes
-  app.get("/api/admin/users", async (req, res) => {
-    if (!req.isAuthenticated() || !req.user.isAdmin) {
-      return res.status(403).send("Forbidden");
-    // REMOVED
+  app.get("/api/admin/users", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
+
       const users = await db.select().from(schema.users);
       res.json(users);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.get("/api/admin/scorecard-library", async (req, res) => {
-    if (!req.isAuthenticated() || !req.user.isAdmin) {
-      return res.status(403).send("Forbidden");
-    // REMOVED
+  app.get("/api/admin/scorecards", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
+
+      const scorecards = await db
+        .select()
+        .from(schema.scorecards)
+        .orderBy(desc(schema.scorecards.createdAt));
+      res.json(scorecards);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/admin/scorecard-library", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
+
       const library = await db.select().from(schema.scorecardLibrary);
       res.json(library);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
-  app.post("/api/admin/scorecard-library", async (req, res) => {
-    if (!req.isAuthenticated() || !req.user.isAdmin) {
-      return res.status(403).send("Forbidden");
-    // REMOVED
+  app.post("/api/admin/scorecard-library", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user?.isAdmin) {
+        return res.status(403).json({ error: "Admin access required" });
+      }
+
       const [item] = await db
         .insert(schema.scorecardLibrary)
         .values(req.body)
         .returning();
       res.json(item);
-    // REMOVED catch (error: any) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
-    // REMOVED
+    }
   });
 
   const httpServer = createServer(app);
