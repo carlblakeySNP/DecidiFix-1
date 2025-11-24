@@ -37,7 +37,7 @@ export default function Landing() {
           <div className="text-center">
             <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-white">
               Welcome to Decidifi—Your Decision-Making{" "}
-              <span className="text-primary">Companion</span>
+              <span className="text-white">Companion</span>
             </h1>
           </div>
         </div>
