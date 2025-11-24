@@ -398,17 +398,117 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/subscription/checkout", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { type } = req.body; // "single" or "unlimited"
+      const { type, scorecardLibraryId } = req.body; // "single" or "unlimited"
       
-      // TODO: Integrate with Stripe
-      // For now, return a placeholder
-      res.json({
-        message: "Stripe integration pending",
-        checkoutUrl: "/subscription?success=true",
+      if (!process.env.STRIPE_SECRET_KEY) {
+        return res.status(500).json({ error: "Stripe not configured" });
+      }
+
+      const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+      
+      // Define pricing
+      const prices: Record<string, { amount: number; name: string }> = {
+        single: { amount: 999, name: "Single Scorecard" }, // $9.99
+        unlimited: { amount: 4999, name: "Unlimited Scorecards" }, // $49.99
+      };
+
+      const priceInfo = prices[type];
+      if (!priceInfo) {
+        return res.status(400).json({ error: "Invalid subscription type" });
+      }
+
+      // Create checkout session
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ["card"],
+        line_items: [
+          {
+            price_data: {
+              currency: "usd",
+              product_data: {
+                name: `Decidifi - ${priceInfo.name}`,
+                description: type === "single" 
+                  ? "One-time access to a single decision scorecard"
+                  : "Unlimited access to all decision scorecards for one year",
+              },
+              unit_amount: priceInfo.amount,
+            },
+            quantity: 1,
+          },
+        ],
+        mode: "payment",
+        success_url: `${req.protocol}://${req.hostname}/subscription?success=true`,
+        cancel_url: `${req.protocol}://${req.hostname}/subscription?canceled=true`,
+        client_reference_id: userId,
+        metadata: {
+          userId,
+          subscriptionType: type,
+          scorecardLibraryId: scorecardLibraryId || "",
+        },
       });
+
+      res.json({ url: session.url });
     } catch (error: any) {
+      console.error("Stripe checkout error:", error);
       res.status(500).json({ error: error.message });
     }
+  });
+
+  // Stripe webhook handler
+  app.post("/api/webhooks/stripe", async (req, res) => {
+    const sig = req.headers["stripe-signature"];
+    
+    if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
+      return res.status(500).send("Stripe not configured");
+    }
+
+    const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
+    let event;
+
+    try {
+      event = stripe.webhooks.constructEvent(
+        req.rawBody,
+        sig,
+        process.env.STRIPE_WEBHOOK_SECRET
+      );
+    } catch (err: any) {
+      console.error("Webhook signature verification failed:", err.message);
+      return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+
+    // Handle the checkout.session.completed event
+    if (event.type === "checkout.session.completed") {
+      const session = event.data.object;
+      const userId = session.metadata.userId;
+      const subscriptionType = session.metadata.subscriptionType;
+      const scorecardLibraryId = session.metadata.scorecardLibraryId;
+
+      try {
+        // Set expiration based on type
+        const expiresAt = new Date();
+        if (subscriptionType === "single") {
+          // Single scorecards don't expire but are limited to one scorecard
+          expiresAt.setFullYear(expiresAt.getFullYear() + 100); // Effectively permanent
+        } else {
+          // Unlimited subscriptions last 1 year
+          expiresAt.setFullYear(expiresAt.getFullYear() + 1);
+        }
+
+        // Create or update subscription
+        await db.insert(schema.subscriptions).values({
+          userId,
+          type: subscriptionType as any,
+          status: "active",
+          expiresAt,
+          stripeSubscriptionId: session.id,
+        });
+
+        console.log(`✅ Subscription activated for user ${userId}: ${subscriptionType}`);
+      } catch (error) {
+        console.error("Error activating subscription:", error);
+      }
+    }
+
+    res.json({ received: true });
   });
 
   // Admin Routes
