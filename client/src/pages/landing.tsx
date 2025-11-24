@@ -35,10 +35,18 @@ export default function Landing() {
         </div>
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-2xl">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white">
               Welcome to Decidifi—Your Decision-Making{" "}
               <span className="text-primary">Companion</span>
             </h1>
+          </div>
+        </div>
+      </section>
+
+      {/* Content Section */}
+      <section className="py-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
             <p className="text-lg md:text-xl text-muted-foreground mb-6">
               Sometimes making the right decision feels overwhelming. That's why Decidifi is here to guide you through the process with structured, customizable scorecards that make even the most complex decisions manageable.
             </p>
