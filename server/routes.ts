@@ -511,6 +511,133 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ received: true });
   });
 
+  // PDF Export
+  app.get("/api/scorecards/:id/export-pdf", isAuthenticated, async (req: any, res) => {
+    try {
+      const PDFDocument = require("pdfkit");
+      const scorecardId = parseInt(req.params.id);
+      const userId = req.user.claims.sub;
+
+      // Fetch scorecard with all related data
+      const scorecard = await db.query.scorecards.findFirst({
+        where: eq(schema.scorecards.id, scorecardId),
+        with: {
+          contributors: true,
+          criteria: true,
+          options: true,
+          ratings: true,
+        },
+      });
+
+      if (!scorecard || scorecard.userId !== userId) {
+        return res.status(404).json({ error: "Scorecard not found" });
+      }
+
+      // Calculate results
+      const results = scorecard.options.map((option) => {
+        let totalWeightedScore = 0;
+        let totalWeight = 0;
+
+        scorecard.contributors.forEach((contributor) => {
+          let contributorScore = 0;
+
+          scorecard.criteria.forEach((criterion) => {
+            const rating = scorecard.ratings.find(
+              (r) =>
+                r.contributorId === contributor.id &&
+                r.criteriaId === criterion.id &&
+                r.optionId === option.id
+            );
+
+            if (rating) {
+              const criterionWeight = parseFloat(criterion.weight);
+              contributorScore += (rating.score / 10) * criterionWeight;
+            }
+          });
+
+          const contributorWeight = parseFloat(contributor.weight);
+          totalWeightedScore += contributorScore * (contributorWeight / 100);
+          totalWeight += contributorWeight;
+        });
+
+        return {
+          optionId: option.id,
+          optionName: option.name,
+          score: totalWeight > 0 ? totalWeightedScore : 0,
+        };
+      });
+
+      // Sort by score descending
+      results.sort((a, b) => b.score - a.score);
+
+      // Create PDF
+      const doc = new PDFDocument({ margin: 50 });
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="scorecard-${scorecardId}.pdf"`
+      );
+      doc.pipe(res);
+
+      // Title
+      doc.fontSize(24).text(scorecard.title, { align: "center" });
+      doc.moveDown();
+
+      // Metadata
+      doc.fontSize(12).text(`Type: ${scorecard.type}`, { align: "left" });
+      doc.text(`Created: ${new Date(scorecard.createdAt).toLocaleDateString()}`);
+      doc.moveDown(2);
+
+      // Results Section
+      doc.fontSize(18).text("Results", { underline: true });
+      doc.moveDown();
+
+      results.forEach((result, index) => {
+        const rank = index + 1;
+        doc
+          .fontSize(14)
+          .text(`${rank}. ${result.optionName}`, { continued: true })
+          .fontSize(12)
+          .text(` - Score: ${result.score.toFixed(2)}`, { align: "right" });
+        doc.moveDown(0.5);
+      });
+
+      doc.moveDown(2);
+
+      // Contributors Section
+      doc.fontSize(18).text("Contributors", { underline: true });
+      doc.moveDown();
+      scorecard.contributors.forEach((contributor) => {
+        doc
+          .fontSize(12)
+          .text(
+            `${contributor.name} (Weight: ${contributor.weight}%)`,
+            { align: "left" }
+          );
+        doc.moveDown(0.3);
+      });
+
+      doc.moveDown(2);
+
+      // Criteria Section
+      doc.fontSize(18).text("Criteria", { underline: true });
+      doc.moveDown();
+      scorecard.criteria.forEach((criterion) => {
+        doc
+          .fontSize(12)
+          .text(`${criterion.name} (Weight: ${criterion.weight}%)`, {
+            align: "left",
+          });
+        doc.moveDown(0.3);
+      });
+
+      doc.end();
+    } catch (error: any) {
+      console.error("PDF export error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Admin Routes
   app.get("/api/admin/users", isAuthenticated, async (req: any, res) => {
     try {
