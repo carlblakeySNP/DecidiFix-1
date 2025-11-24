@@ -15,6 +15,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import logo from "@assets/Decidifi-logo-002_1764013469717.png";
 
 interface MenuItem {
   title: string;
@@ -82,10 +83,7 @@ export function AppSidebar() {
       <SidebarHeader className="p-4">
         <Link href="/dashboard">
           <a className="flex items-center gap-2 hover-elevate active-elevate-2 px-2 py-1 rounded-md transition-colors">
-            <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-sm">D</span>
-            </div>
-            <span className="font-semibold text-lg">Decidifi</span>
+            <img src={logo} alt="Decidifi Logo" className="h-8 w-auto" />
           </a>
         </Link>
       </SidebarHeader>

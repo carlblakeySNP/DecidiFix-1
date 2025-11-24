@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle2 } from "lucide-react";
 import heroBanner from "@assets/hero-banner-001_1764009139618.jpg";
+import logo from "@assets/Decidifi-logo-002_1764013469717.png";
 
 export default function Landing() {
   return (
@@ -11,10 +12,7 @@ export default function Landing() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-primary rounded-md flex items-center justify-center">
-                <span className="text-primary-foreground font-bold">D</span>
-              </div>
-              <span className="font-semibold text-xl">Decidifi</span>
+              <img src={logo} alt="Decidifi Logo" className="h-8 w-auto" />
             </div>
             <Button asChild data-testid="button-signin">
               <a href="/api/login">Sign In</a>
