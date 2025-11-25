@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { scorecardLibrary } from "@shared/schema";
+import { scorecardLibrary, users } from "@shared/schema";
 
 const libraryTemplates = [
   // PERSONAL - FAMILY (25 templates)
@@ -283,6 +283,19 @@ async function seed() {
   }
   
   console.log(`✅ Seeded ${libraryTemplates.length} scorecard templates`);
+
+  console.log("Seeding demo admin user...");
+  
+  await db.insert(users).values({
+    id: "demo-admin-user",
+    email: "admin@decidifi.local",
+    firstName: "Demo",
+    lastName: "Admin",
+    profileImageUrl: null,
+    isAdmin: true,
+  }).onConflictDoNothing();
+  
+  console.log("✅ Seeded demo admin user (admin@decidifi.local)");
   process.exit(0);
 }
 
